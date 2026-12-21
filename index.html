@@ -171,9 +171,11 @@ svg.m{width:680px;max-width:none}
     <div class="inqwrap">
       <div class="inqhead"><h2>Inquire</h2></div>
       <div class="inq">
-        <form id="inqf" name="inquiry" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
-          <input type="hidden" name="form-name" value="inquiry">
-          <p hidden><label>Leave this empty: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+        <form id="inqf" name="inquiry" method="POST" action="https://api.web3forms.com/submit" novalidate>
+          <input type="hidden" name="access_key" value="fe7333ad-5f0d-48e8-b33d-3176e87edc05">
+          <input type="hidden" name="subject" value="New TANGEN inquiry">
+          <input type="hidden" name="from_name" value="TANGEN website">
+          <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none">
           <input class="f" name="name" type="text" placeholder="Full Name" autocomplete="name" maxlength="200" aria-label="Full Name">
           <input class="f" name="business" type="text" placeholder="Business Name" autocomplete="organization" maxlength="200" aria-label="Business Name">
           <input class="f" name="email" type="email" placeholder="Email" autocomplete="email" maxlength="200" aria-label="Email">
@@ -364,13 +366,13 @@ sec.addEventListener("touchend",e=>{if(ph())return;const dx=e.changedTouches[0].
 document.addEventListener("keydown",e=>{const LB=$("#lb");if(LB.classList.contains("show")){const gl=$("#gal");if(e.key==="Escape")LB.classList.remove("show");else if(gl&&e.key==="ArrowRight")gl.scrollBy({left:gl.clientWidth,behavior:"smooth"});else if(gl&&e.key==="ArrowLeft")gl.scrollBy({left:-gl.clientWidth,behavior:"smooth"});return}if(view!=="collection")return;if(e.key==="ArrowRight"){target+=g;}else if(e.key==="ArrowLeft"){target-=g}else if(e.key==="ArrowDown")step(1);else if(e.key==="ArrowUp")step(-1)});
 st.addEventListener("mouseenter",()=>hov=true);st.addEventListener("mouseleave",()=>hov=false);
 addEventListener("resize",()=>{if(ph()&&innerWidth===lw)return;lw=innerWidth;render()});
-/* ---- Inquiry form: sent to Netlify Forms (form "inquiry"); see Netlify > Forms ---- */
+/* ---- Inquiry form: sent through Web3Forms, which emails the inquiry (access key is public by design) ---- */
 const inqF=$("#inqf"),inqM=$("#inqm"),inqB=inqF.querySelector(".inqsub");
 const inqT=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
 async function inqSave(){
-  const body=new URLSearchParams(new FormData(inqF)).toString();
-  const r=await fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body});
-  if(!r.ok)throw "off";
+  const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Accept":"application/json"},body:new FormData(inqF)});
+  const j=await r.json().catch(()=>null);
+  if(!r.ok||!j||!j.success)throw "off";
   return true;
 }
 inqF.addEventListener("submit",async e=>{

@@ -45,9 +45,9 @@ main{padding:0 3vw 60px}
 svg.m{width:100%;height:auto;display:block}
 .grid{stroke:#3a1613;stroke-width:.8;stroke-dasharray:1 5;stroke-linecap:round}.land{fill:#1b1b1b;stroke:#8a8a8a;stroke-width:1.1}
 .nb{fill:#2c2c2c;stroke:#8a8a8a;stroke-width:1}.rgn{fill:rgba(106,36,32,.38);stroke:#6a2420;stroke-width:1.4;stroke-linejoin:round;cursor:pointer;transition:fill .4s,stroke .4s}.rgn:hover{fill:rgba(106,36,32,.58)}.rgn.sub{fill:url(#hatch);stroke:#fff;stroke-width:1.3}.rgn.sub:hover{fill:url(#hatch)}.rgn.on{fill:rgba(106,36,32,.85);stroke:#9a3a33;stroke-width:2}.rgn.on:hover{fill:rgba(106,36,32,.95)}.rgn.sub.on{fill:url(#hatchon)}
-.pin{cursor:pointer}.pin text{font-size:11px;fill:#e8d6d3;text-anchor:middle;letter-spacing:.12em;text-transform:uppercase}.pin .stem{stroke:#6a2420;stroke-width:1.6}
-.pin .mk{transition:all .4s}.pin .rg{fill:none;stroke:#fff;stroke-width:2}.pin .bd{fill:#6a2420;stroke:#fff;stroke-width:1}.pin .bt{fill:#fff;font-size:11px;font-weight:700}
-.pin .dt{pointer-events:none}.pin.on .rg{stroke:#6a2420;stroke-width:4}
+.pin{cursor:pointer;opacity:.5;transition:opacity .4s}.pin:hover,.pin.on{opacity:1}.pin text{font-size:11px;fill:#e8d6d3;text-anchor:middle;letter-spacing:.12em;text-transform:uppercase}.pin .stem{stroke:#6a2420;stroke-width:1.6}
+.pin .mk{transition:all .4s}.pin .rg{fill:none;stroke:#fff;stroke-width:1.5}.pin .bd{fill:#6a2420;stroke:#fff;stroke-width:1}.pin .bt{fill:#fff;font-size:11px;font-weight:700}
+.pin .dt{pointer-events:none}.pin.on .rg{stroke:#6a2420;stroke-width:3}
 .reg button{display:flex;justify-content:space-between;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:#ddd;font:inherit;font-size:12px;padding:8px 2px;cursor:pointer}
 .reg button.on{color:#b0463d}.reg i{font-style:normal;color:var(--mut)}
 .row{display:flex;gap:4vw;overflow-x:auto;padding:10px 0 20px;scrollbar-width:none}.row::-webkit-scrollbar{display:none}
@@ -162,7 +162,7 @@ svg.m{width:680px;max-width:none}
   </section>
   <section class="view" id="v-map">
     <div class="maprow">
-      <div class="mapbox"><svg class="m" id="map" viewBox="0 0 800 400" role="img" aria-label="Map of the Tibetan plateau"></svg></div>
+      <div class="mapbox"><svg class="m" id="map" viewBox="120 0 800 400" role="img" aria-label="Map of the Tibetan plateau"></svg></div>
       <div class="reg" id="reg"></div>
     </div>
     <div class="row" id="mrow"></div>
@@ -299,8 +299,8 @@ function renderRail(){
 function renderMap(){
   const cnt=k=>ITEMS.filter(i=>i.region===k).length;
   const ks=Object.keys(GEO.r).sort((a,b)=>(a===reg)-(b===reg));if(reg==="shigatse")ks.push(ks.splice(ks.indexOf("gyantse"),1)[0]);
-  let s="";for(let lo=76;lo<=104;lo+=4){const x=P(lo,0)[0];s+=`<line class="grid" x1="${x}" x2="${x}" y1="0" y2="400"/>`}
-  for(let la=26;la<=38;la+=2){const y=P(0,la)[1];s+=`<line class="grid" y1="${y}" y2="${y}" x1="0" x2="800"/>`}
+  let s="";for(let lo=76;lo<=108;lo+=4){const x=P(lo,0)[0];s+=`<line class="grid" x1="${x}" x2="${x}" y1="0" y2="400"/>`}
+  for(let la=26;la<=38;la+=2){const y=P(0,la)[1];s+=`<line class="grid" y1="${y}" y2="${y}" x1="0" x2="1000"/>`}
   s+=`<path class="nb" d="${GEO.nb}"/><path class="land" d="${GEO.land}"/>`+ks.map(k=>`<path class="rgn${k==="gyantse"?" sub":""}${reg===k?" on":""}" data-k="${k}" d="${GEO.r[k]}"><title>${REGIONS[k].n}</title></path>`).join("")+`<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#1a0d0c"/><path d="M0 0H6M0 0V6" stroke="#e0443a" stroke-width=".9" fill="none"/></pattern><pattern id="hatchon" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#7a211c"/><path d="M0 0H6M0 0V6" stroke="#ff7a6e" stroke-width="1" fill="none"/></pattern></defs><defs>`+Object.keys(REGIONS).map(k=>{const[x,y]=P(REGIONS[k].lon,REGIONS[k].lat);return `<clipPath id="c-${k}"><circle cx="${x+REGIONS[k].ox}" cy="${y+REGIONS[k].oy}" r="${reg===k?31:25}"/></clipPath>`}).join("")+`</defs>`;
   for(const k in REGIONS){const R=REGIONS[k],[x,y]=P(R.lon,R.lat),L=ITEMS.filter(i=>i.region===k),n=L.length,mx=x+R.ox,my=y+R.oy,r=reg===k?31:25;
     if(!n){s+=`<g class="pin" data-k="${k}" opacity=".45"><image href="images/logo-pin.png" x="${x-4.4}" y="${y-5.2}" width="8.8" height="10.1"/><text x="${x}" y="${y-9}">${R.n}</text></g>`;continue}

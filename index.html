@@ -149,6 +149,18 @@ svg.m{width:680px;max-width:none}
 .side p{font-size:15px;line-height:1.75;color:#a8a8a8}
 .rl{font-size:12px;line-height:1.35}
 }
+#v-search.show{display:block;max-width:1100px;margin:0 auto;padding:4vh 0 6vh}
+.srch{display:block;width:100%;background:none;border:0;border-bottom:2px solid rgba(242,240,236,.75);border-radius:0;color:#fff;font:inherit;font-size:26px;font-weight:300;padding:10px 0 12px;outline:none;-webkit-appearance:none;appearance:none}
+.srch::placeholder{color:#6a6a6a}
+.srcn{color:var(--mut);font-size:13px;letter-spacing:.08em;margin:14px 0 22px;min-height:1em}
+.srg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 18px}
+.sr{cursor:pointer;text-align:left}
+.sr .img{aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:#0c0c0c}
+.sr .img img{width:100%;height:100%;object-fit:contain;display:block}
+.sr h3{font-size:13px;font-weight:700;margin:10px 0 3px;line-height:1.3}
+.sr .sub{font-size:10px;color:#bbb;letter-spacing:.1em;text-transform:uppercase}
+.sr:hover h3{text-decoration:underline}
+@media (max-width:640px){.srch{font-size:20px}.srg{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}}
 .inqwrap{width:100%;max-width:742px;margin:0 auto}
 #v-inquire.show{display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 120px);min-height:calc(100svh - 120px);padding:2vh 0 4vh}
 .inqhead h2{font-size:23px;margin:0 0 7px}
@@ -173,7 +185,7 @@ svg.m{width:680px;max-width:none}
   <div class="logo" id="home" role="link" tabindex="0" title="Back to Collection"><img class="lg" src="images/logo.png" alt="">TANGEN</div>
   <button class="pill on" data-v="collection">Collection</button>
   <button class="pill" data-v="map">Map</button>
-  <div class="sp"><button class="pill out" id="inqb" data-go="inquire">Inquire</button></div>
+  <div class="sp"><button class="pill out" id="srcb" data-go="search">Search</button><button class="pill out" id="inqb" data-go="inquire">Inquire</button></div>
 </header>
 <main>
   <section class="view show" id="v-collection">
@@ -185,6 +197,11 @@ svg.m{width:680px;max-width:none}
       <div class="reg" id="reg"></div>
     </div>
     <div class="row" id="mrow"></div>
+  </section>
+  <section class="view" id="v-search">
+    <input class="srch" id="srq" type="search" placeholder="Search pieces" aria-label="Search pieces" autocomplete="off" spellcheck="false">
+    <div class="srcn" id="src" role="status" aria-live="polite"></div>
+    <div class="srg" id="srg"></div>
   </section>
   <section class="view" id="v-inquire">
     <div class="inqwrap">
@@ -351,7 +368,7 @@ function renderMap(){
 }
 function render(){
   document.querySelectorAll("[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===view));
-  $("#v-collection").classList.toggle("show",view==="collection");$("#v-map").classList.toggle("show",view==="map");$("#v-inquire").classList.toggle("show",view==="inquire");$("#inqb").classList.toggle("on",view==="inquire");
+  $("#v-collection").classList.toggle("show",view==="collection");$("#v-map").classList.toggle("show",view==="map");$("#v-inquire").classList.toggle("show",view==="inquire");$("#inqb").classList.toggle("on",view==="inquire");$("#v-search").classList.toggle("show",view==="search");$("#srcb").classList.toggle("on",view==="search");if(view==="search")renderSearch();
   document.documentElement.classList.toggle("vsnap",ph()&&view==="collection");if(view==="collection"){renderRail();build()}else if(view==="map"){renderMap();if(ph()){const mb=$(".mapbox");mb.scrollLeft=mb.scrollWidth*.55-mb.clientWidth/2}}
 }
 function open(id){
@@ -367,7 +384,16 @@ function open(id){
   addEventListener("pointerup",()=>{if(!dg)return;dg=null;gl.style.scrollSnapType="";gl.scrollTo({left:Math.round(gl.scrollLeft/gl.clientWidth)*gl.clientWidth,behavior:"smooth"})});
   $("#lb").classList.add("show");
 }
-function setView(v){view=v;history.replaceState(null,"","#"+v);render()}
+function renderSearch(){
+  const q=$("#srq").value.trim().toLowerCase(),T=q.split(/\s+/).filter(Boolean);
+  const hay=i=>[i.id,i.id.replace("-",""),i.title,i.cat,REGIONS[i.region].n,i.year,i.material,i.size,i.desc,i.sub||""].join(" ").toLowerCase();
+  const L=ITEMS.filter(i=>{const h=hay(i);return T.every(t=>h.includes(t))});
+  $("#src").textContent=q?(L.length?L.length+(L.length===1?" piece":" pieces"):"No pieces match “"+$("#srq").value.trim()+"”"):ITEMS.length+" pieces";
+  $("#srg").innerHTML=L.map(i=>`<div class="sr" data-open="${i.id}"><div class="img">${i.thumb||i.img?`<img src="${i.img||i.thumb}" alt="${i.title}" loading="lazy">`:pat(hu(i))}</div><h3>${i.title}</h3><div class="sub">${i.sub||REGIONS[i.region].n+" · "+i.cat}</div></div>`).join("");
+}
+$("#srq").addEventListener("input",renderSearch);
+$("#srq").addEventListener("keydown",e=>{if(e.key==="Escape"){e.target.value="";renderSearch()}});
+function setView(v){view=v;history.replaceState(null,"","#"+v);render();if(v==="search"&&!ph())setTimeout(()=>$("#srq").focus(),0)}
 function goHome(){$("#lb").classList.remove("show");setView("collection");scrollTo(0,0)}
 $("#home").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();goHome()}});
 
@@ -426,7 +452,7 @@ inqF.addEventListener("submit",async e=>{
   }finally{inqB.disabled=false;inqB.textContent="SUBMIT"}
 });
 $("#inqn").addEventListener("click",()=>{$("#inqd").hidden=true;inqF.hidden=false;inqM.textContent="";inqF.elements["name"].focus()});
-if(location.hash==="#map")view="map";else if(location.hash==="#inquire")view="inquire";
+if(location.hash==="#map")view="map";else if(location.hash==="#inquire")view="inquire";else if(location.hash==="#search")view="search";
 render();requestAnimationFrame(frame);
 </script>
 </body>

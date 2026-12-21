@@ -59,13 +59,15 @@ svg.m{width:100%;height:auto;display:block}
 #v-map .mapbox{height:100%;min-height:0;display:flex;align-items:center;justify-content:center}
 #v-map svg.m{width:100%;height:100%}
 #v-map .reg{align-self:start}
-#mrow:not(.glide){flex:none;overflow:hidden;justify-content:center;padding:6px 0 14px}
-#mrow:not(.glide) .card{flex:1 1 0;min-width:0;max-width:130px}
+#mrow:not(.glide){flex:none;overflow:hidden;justify-content:center;padding:5px 0 12px}
+#mrow .card h3{font-size:11.7px}#mrow .card .sub{font-size:9px}
+#mrow:not(.glide) .card{flex:1 1 0;min-width:0;max-width:117px}
 }
-#mrow.glide{overflow:hidden;padding:6px 0 14px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+#mrow.glide{overflow:hidden;padding:5px 0 12px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
 #mrow .track{display:flex;gap:14px;width:max-content;animation:glide var(--gd,60s) linear infinite;will-change:transform}
-#mrow .track .card{flex:0 0 120px}
+#mrow .track .card{flex:0 0 108px}
 #mrow.glide:hover .track,#mrow.glide:active .track{animation-play-state:paused}
+#mrow .card h3{font-size:11.7px}#mrow .card .sub{font-size:9px}
 @keyframes glide{to{transform:translateX(calc(-50% - 7px))}}
 @media(prefers-reduced-motion:reduce){#mrow.glide{overflow-x:auto;-webkit-mask-image:none;mask-image:none}#mrow .track{animation:none}}
 #lb{position:fixed;inset:0;background:#000;display:none;z-index:20}

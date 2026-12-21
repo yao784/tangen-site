@@ -65,12 +65,11 @@ svg.m{width:100%;height:auto;display:block}
 #mrow:not(.glide) .card{flex:1 1 0;min-width:0;max-width:94px}
 }
 #mrow.glide{overflow:hidden;padding:4px 0 10px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
-#mrow .track{display:flex;gap:14px;width:max-content;animation:glide var(--gd,60s) linear infinite;will-change:transform}
+#mrow .track{display:flex;gap:14px;width:max-content;will-change:transform}
+#mrow.glide{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}#mrow.glide.drag{cursor:grabbing}#mrow.glide img{-webkit-user-drag:none;user-drag:none;pointer-events:none}
 #mrow .track .card{flex:0 0 86px}
-#mrow.glide:hover .track,#mrow.glide:active .track{animation-play-state:paused}
 #mrow .card h3{font-size:9.4px;margin:6px 0 2px}#mrow .card .sub{font-size:7.2px}
-@keyframes glide{to{transform:translateX(calc(-50% - 7px))}}
-@media(prefers-reduced-motion:reduce){#mrow.glide{overflow-x:auto;-webkit-mask-image:none;mask-image:none}#mrow .track{animation:none}}
+@media(prefers-reduced-motion:reduce){#mrow.glide{overflow-x:auto;-webkit-mask-image:none;mask-image:none}}
 #lb{position:fixed;inset:0;background:#000;display:none;z-index:20}
 #lb.show{display:block;animation:lbf .5s}@keyframes lbf{from{opacity:0}}
 .lbin{position:relative;display:grid;grid-template-columns:65fr 35fr;height:100%}
@@ -297,6 +296,26 @@ const setHH=()=>{const h=document.querySelector("header");if(h)document.document
 const card=i=>`<div class="card" data-id="${i.id}"><div class="inner"><div class="img">${i.img?`<img src="${i.img}" alt="${i.title}">`:pat(hu(i))}</div><h3>${i.title}</h3><div class="sub">${i.sub||REGIONS[i.region].n+" · "+i.cat}</div><p>${i.desc}</p></div></div>`;
 const cur=()=>ITEMS.filter(i=>i.cat===cat);
 
+/* ---- Map rug row: slow drift plus mouse / touch drag with momentum, endless loop ---- */
+(()=>{const mr=$("#mrow"),RM=matchMedia("(prefers-reduced-motion: reduce)");
+ const G={x:0,v:0,drag:false,sx:0,ox:0,lx:0,lt:0,moved:0,hover:false,last:0};
+ const tick=t=>{const tr=mr.querySelector(".track");
+  if(tr&&mr.classList.contains("glide")){const dt=G.last?Math.min(64,t-G.last):16,half=(tr.scrollWidth+14)/2;
+   if(!G.drag){if(Math.abs(G.v)>.01){G.x+=G.v*dt;G.v*=Math.pow(.95,dt/16)}else if(!G.hover&&!RM.matches)G.x-=20*dt/1000}
+   if(half>0)G.x=((G.x%half)-half)%half;
+   tr.style.transform="translateX("+G.x+"px)"}
+  G.last=t;requestAnimationFrame(tick)};
+ requestAnimationFrame(tick);
+ mr.addEventListener("mouseenter",()=>G.hover=true);mr.addEventListener("mouseleave",()=>G.hover=false);
+ mr.addEventListener("pointerdown",e=>{if(!mr.classList.contains("glide")||e.button>0)return;
+  G.drag=true;G.v=0;G.sx=G.lx=e.clientX;G.ox=G.x;G.lt=performance.now();G.moved=0;mr.classList.add("drag");if(e.pointerType==="mouse")e.preventDefault()});
+ addEventListener("pointermove",e=>{if(!G.drag)return;const now=performance.now(),dx=e.clientX-G.sx;
+  G.moved=Math.max(G.moved,Math.abs(dx));G.x=G.ox+dx;const dt=now-G.lt;if(dt>0){G.v=(e.clientX-G.lx)/dt;G.lx=e.clientX;G.lt=now}});
+ const end=()=>{if(!G.drag)return;G.drag=false;mr.classList.remove("drag");if(performance.now()-G.lt>80)G.v=0;G.v=Math.max(-3,Math.min(3,G.v))};
+ addEventListener("pointerup",end);addEventListener("pointercancel",end);
+ mr.addEventListener("click",e=>{if(G.moved>5){e.stopPropagation();e.preventDefault();G.moved=0}},true);
+ mr.addEventListener("wheel",e=>{if(!mr.classList.contains("glide")||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();G.v=0;G.x-=e.deltaX},{passive:false});
+})();
 /* ---- Rolling strip: continuous glide, endless loop ---- */
 const PHQ=matchMedia("(max-width:640px),(pointer:coarse) and (max-height:500px)"),ph=()=>PHQ.matches;let lw=innerWidth,spyOff=0;
 function setTab(c){cat=c;document.querySelectorAll("#rail [data-c]").forEach(b=>b.classList.toggle("on",b.dataset.c===c))}

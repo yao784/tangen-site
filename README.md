@@ -12,3 +12,8 @@ The TANGEN website, a static site (Cloudflare Pages project: tangen-site; earlie
 1. Add its WebP photos as `images/<code>/1.webp …` and `images/<code>/thumb.webp`.
 2. In `index.html`, add `const IMG_<CODE>=["images/<code>/1.webp", …];` and `const THUMB_<CODE>="images/<code>/thumb.webp";`, then the rug's entry in `ITEMS`.
 3. Commit to `main`. The host publishes it automatically.
+
+## SEO build
+After any change to `index.html` or a rug's photos, run `python3 seo_build.py`. It regenerates the
+per-rug pages in `rugs/`, each rug's `images/<SKU>/og.jpg` preview, the crawlable list and structured data
+in `index.html`, `sitemap.xml` and `robots.txt`. Never edit files in `rugs/` by hand.
